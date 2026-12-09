@@ -1,71 +1,121 @@
-<ion-header>
-  <ion-toolbar>
-    <ion-title>Vatio</ion-title>
-  </ion-toolbar>
-</ion-header>
+@if (paso() === 0) {
+  <!-- Portada -->
+  <ion-content class="portada" [fullscreen]="true">
+    <div class="portada-cuerpo">
+      <app-logo [tamano]="72"></app-logo>
+      <h1>Vatio</h1>
+      <p class="lema">Mira cuánta energía gastas antes de que llegue la factura.</p>
 
-<ion-content class="ion-padding">
-  <h1>Bienvenido a Vatio</h1>
-  <p class="texto-suave">Configura tu hogar en un minuto. Los datos se guardan solo en este teléfono.</p>
+      <div class="muestra" aria-hidden="true">
+        <app-tambores [valor]="84.6" [digitos]="4" [claro]="true" tamano="grande"></app-tambores>
+        <span>kWh este mes</span>
+      </div>
 
-  <ion-list lines="full">
-    <ion-item>
-      <ion-input
-        type="number"
-        inputmode="decimal"
-        label="Tarifa del kWh (de tu último recibo)"
-        labelPlacement="stacked"
-        placeholder="$ 900"
-        [(ngModel)]="tarifa"
-      ></ion-input>
-    </ion-item>
+      <ul class="beneficios">
+        <li>Registra la lectura de tu medidor en segundos.</li>
+        <li>Define un límite de kWh y recibe un aviso antes de pasarte.</li>
+        <li>Tus datos se quedan en este teléfono.</li>
+      </ul>
+    </div>
+  </ion-content>
+  <ion-footer class="ion-no-border portada-pie">
+    <ion-toolbar>
+      <ion-button expand="block" color="light" (click)="empezar()">Configurar mi hogar</ion-button>
+    </ion-toolbar>
+  </ion-footer>
+} @else {
+  <ion-content>
+    <div class="pasos" [attr.aria-label]="'Paso ' + paso() + ' de 2'">
+      <span [class.activo]="paso() >= 1"></span>
+      <span [class.activo]="paso() >= 2"></span>
+    </div>
 
-    <ion-item>
-      <ion-select label="Día de inicio del periodo" labelPlacement="stacked" interface="action-sheet" [(ngModel)]="diaInicio">
-        @for (d of dias; track d) {
-          <ion-select-option [value]="d">Día {{ d }} de cada mes</ion-select-option>
-        }
-      </ion-select>
-    </ion-item>
+    @if (paso() === 1) {
+      <div class="encabezado">
+        <p>Paso 1 de 2</p>
+        <h1>Tu factura</h1>
+        <p>Toma estos datos de tu último recibo de energía.</p>
+      </div>
 
-    <ion-list-header>
-      <ion-label>Altitud de tu ciudad</ion-label>
-    </ion-list-header>
-    <ion-item lines="none">
-      <ion-segment [(ngModel)]="altitud" (ionChange)="cambiarAltitud()">
+      <ion-list class="agrupada" lines="full">
+        <ion-item>
+          <ion-input
+            type="number"
+            inputmode="decimal"
+            label="Tarifa del kWh ($)"
+            labelPlacement="stacked"
+            placeholder="Ej. 900"
+            [(ngModel)]="tarifa"
+          ></ion-input>
+        </ion-item>
+        <ion-item>
+          <ion-select label="Tu periodo de facturación empieza el" labelPlacement="stacked" interface="action-sheet" [(ngModel)]="diaInicio">
+            @for (d of dias; track d) {
+              <ion-select-option [value]="d">Día {{ d }} de cada mes</ion-select-option>
+            }
+          </ion-select>
+        </ion-item>
+      </ion-list>
+
+      <p class="grupo-titulo">Altitud de tu ciudad</p>
+      <ion-segment class="altitud" [(ngModel)]="altitud" (ionChange)="cambiarAltitud()">
         <ion-segment-button value="baja"><ion-label>Menos de 1.000 m</ion-label></ion-segment-button>
         <ion-segment-button value="alta"><ion-label>1.000 m o más</ion-label></ion-segment-button>
       </ion-segment>
-    </ion-item>
+      <p class="ayuda">Define tu consumo de subsistencia: {{ sugerido }} kWh al mes.</p>
+    }
 
-    <ion-item>
-      <ion-input
-        type="number"
-        inputmode="decimal"
-        label="Lectura actual del medidor (kWh)"
-        labelPlacement="stacked"
-        placeholder="04 521"
-        [(ngModel)]="lectura"
-      ></ion-input>
-    </ion-item>
+    @if (paso() === 2) {
+      <div class="encabezado">
+        <p>Paso 2 de 2</p>
+        <h1>Tu medidor</h1>
+        <p>Mira los números del contador y escríbelos tal como aparecen.</p>
+      </div>
 
-    <ion-item>
-      <ion-input
-        type="number"
-        inputmode="numeric"
-        label="Límite mensual de kWh"
-        labelPlacement="stacked"
-        [(ngModel)]="limite"
-        (ionInput)="tocarLimite()"
-      ></ion-input>
-      <ion-note slot="helper">Sugerido: {{ sugerido }} kWh, el consumo de subsistencia de tu zona</ion-note>
-    </ion-item>
-  </ion-list>
+      <div class="panel lectura">
+        <app-tambores [valor]="lecturaNum" [digitos]="5" [decimales]="0" unidad="kWh"></app-tambores>
+      </div>
 
-  @if (error()) {
-    <ion-text><p class="error">{{ error() }}</p></ion-text>
-  }
+      <ion-list class="agrupada" lines="full">
+        <ion-item>
+          <ion-input
+            type="number"
+            inputmode="decimal"
+            label="Lectura actual del medidor (kWh)"
+            labelPlacement="stacked"
+            placeholder="Ej. 4521"
+            [(ngModel)]="lectura"
+          ></ion-input>
+        </ion-item>
+        <ion-item>
+          <ion-input
+            type="number"
+            inputmode="numeric"
+            label="¿Cuántos kWh quieres gastar al mes?"
+            labelPlacement="stacked"
+            [(ngModel)]="limite"
+            (ionInput)="tocarLimite()"
+          ></ion-input>
+          <ion-note slot="helper">Sugerido: {{ sugerido }} kWh, tu consumo de subsistencia. Puedes cambiarlo cuando quieras.</ion-note>
+        </ion-item>
+      </ion-list>
+    }
 
-  <ion-button expand="block" class="ion-margin-top" [disabled]="guardando()" (click)="comenzar()">Comenzar</ion-button>
-  <ion-button expand="block" fill="clear" (click)="probarDemo()">Probar con datos de ejemplo</ion-button>
-</ion-content>
+    @if (error()) {
+      <p class="error" role="alert">{{ error() }}</p>
+    }
+  </ion-content>
+
+  <ion-footer class="ion-no-border">
+    <ion-toolbar>
+      <div class="botones">
+        <ion-button fill="clear" color="medium" (click)="atras()">Atrás</ion-button>
+        @if (paso() === 1) {
+          <ion-button class="crece" (click)="siguiente()">Continuar</ion-button>
+        } @else {
+          <ion-button class="crece" [disabled]="guardando()" (click)="terminar()">Empezar a medir</ion-button>
+        }
+      </div>
+    </ion-toolbar>
+  </ion-footer>
+}

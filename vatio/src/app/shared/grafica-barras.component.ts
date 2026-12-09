@@ -11,9 +11,9 @@ import { Barra } from '../core/calc';
       <line [attr.x1]="izq" [attr.x2]="W - 8" [attr.y1]="base" [attr.y2]="base" class="eje" />
       @for (b of geo(); track $index) {
         @if (b.alto !== null) {
-          <rect [attr.x]="b.x" [attr.y]="base - b.alto" [attr.width]="b.ancho" [attr.height]="b.alto" rx="3" [attr.class]="b.clase" />
+          <rect [attr.x]="b.x" [attr.y]="base - b.alto" [attr.width]="b.ancho" [attr.height]="b.alto" rx="4" [attr.class]="b.clase" [attr.data-valor]="b.valor" [attr.data-etiqueta]="b.etiqueta" />
           @if (mostrarValores()) {
-            <text [attr.x]="b.x + b.ancho / 2" [attr.y]="base - b.alto - 4" text-anchor="middle" class="valor">{{ b.valor | number: '1.0-0' }}</text>
+            <text [attr.x]="b.x + b.ancho / 2" [attr.y]="b.alto > 24 ? base - b.alto + 15 : base - b.alto - 5" text-anchor="middle" [attr.class]="'valor ' + (b.alto > 24 ? 'dentro-' + b.clase : '')">{{ b.valor | number: '1.0-0' }}</text>
           }
         }
         @if (b.verEtiqueta) {
@@ -29,17 +29,20 @@ import { Barra } from '../core/calc';
     </svg>
   `,
   styles: `
-    svg { width: 100%; height: auto; display: block; }
-    .eje { stroke: var(--ion-color-medium); stroke-width: 1; }
-    .normal { fill: var(--ion-color-medium-tint); opacity: 0.55; }
+    svg { width: 100%; height: auto; display: block; font-family: inherit; }
+    .eje { stroke: var(--vatio-linea); stroke-width: 1.5; }
+    .normal { fill: #b9c2dc; }
     .actual-barra { fill: var(--ion-color-primary); }
-    .excede { fill: var(--ion-color-warning); }
-    .referencia { stroke: var(--ion-color-warning-shade); stroke-width: 1.5; stroke-dasharray: 5 4; }
-    .ref-texto { fill: var(--ion-text-color); font-size: 11px; }
-    .etiqueta { fill: var(--ion-color-medium); font-size: 11px; }
-    .etiqueta.actual { fill: var(--ion-text-color); font-weight: 700; }
-    .valor { fill: var(--ion-color-medium); font-size: 10px; }
-  `,
+    .excede { fill: var(--vatio-rojo); }
+    .referencia { stroke: var(--vatio-texto); stroke-width: 1.5; stroke-dasharray: 5 4; opacity: 0.75; }
+    .ref-texto { fill: var(--vatio-texto); font-size: 11px; font-weight: 600; }
+    .etiqueta { fill: var(--vatio-texto-suave); font-size: 11px; }
+    .etiqueta.actual { fill: var(--vatio-texto); font-weight: 700; }
+    .valor { fill: var(--vatio-texto-suave); font-size: 10.5px; font-weight: 650; }
+    .dentro-normal { fill: var(--vatio-texto); }
+    .dentro-actual-barra, .dentro-excede { fill: #fff; }
+    @media (prefers-color-scheme: dark) { .normal { fill: #3b4675; } }
+  `
 })
 export class GraficaBarrasComponent {
   readonly barras = input.required<Barra[]>();

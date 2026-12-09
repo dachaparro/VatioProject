@@ -1,39 +1,36 @@
-<ion-header>
+<ion-header class="ion-no-border">
   <ion-toolbar>
     <ion-buttons slot="start">
-      <ion-back-button defaultHref="/tabs/inicio"></ion-back-button>
+      <ion-back-button defaultHref="/tabs/inicio" text=""></ion-back-button>
     </ion-buttons>
     <ion-title>{{ editando ? 'Editar lectura' : 'Nueva lectura' }}</ion-title>
   </ion-toolbar>
 </ion-header>
 
 <ion-content>
-  <!-- Foto del medidor como evidencia (RF03) -->
-  <div class="foto">
-    @if (fotoVista()) {
-      <img [src]="fotoVista()" alt="Foto del medidor" />
+  <!-- Lo que marca el medidor, como en los tambores del contador -->
+  <section class="panel visor">
+    <app-tambores [valor]="valorSel()" [digitos]="5" [decimales]="0" unidad="kWh" tamano="grande"></app-tambores>
+    @if (anterior(); as a) {
+      @if (consumoDesde() !== null && consumoDesde()! >= 0) {
+        <p class="consumo" data-test="consumo-desde">+{{ consumoDesde() | number: '1.0-1' }} kWh desde la lectura anterior</p>
+        <p class="texto-suave">Anterior: {{ a.valor | number: '1.0-0' }} kWh · {{ a.fecha | date: 'd MMM, h:mm a' }}</p>
+      } @else {
+        <p class="texto-suave">Anterior: {{ a.valor | number: '1.0-0' }} kWh · {{ a.fecha | date: 'd MMM, h:mm a' }}</p>
+      }
     } @else {
-      <ion-icon name="camera-outline" size="large" color="medium"></ion-icon>
-      <strong>Foto del medidor (opcional)</strong>
+      <p class="texto-suave">Esta será tu primera lectura registrada.</p>
     }
-  </div>
-  <div class="botones-foto ion-padding-horizontal">
-    <ion-button fill="outline" expand="block" class="ion-flex-1" (click)="tomarFoto('camara')">
-      <ion-icon slot="start" name="camera-outline"></ion-icon>Cámara
-    </ion-button>
-    <ion-button fill="outline" expand="block" class="ion-flex-1" (click)="tomarFoto('galeria')">
-      <ion-icon slot="start" name="images-outline"></ion-icon>Galería
-    </ion-button>
-  </div>
+  </section>
 
-  <ion-list lines="full" class="ion-margin-top">
-    <ion-item class="valor">
+  <ion-list class="agrupada" lines="full">
+    <ion-item>
       <ion-input
         type="number"
         inputmode="decimal"
         label="Lectura del medidor (kWh)"
         labelPlacement="stacked"
-        placeholder="04 605"
+        placeholder="Escribe los números del contador"
         [(ngModel)]="valor"
         (ionInput)="cambiarValor()"
       ></ion-input>
@@ -60,23 +57,31 @@
     </ng-template>
   </ion-modal>
 
-  <div class="info">
-    @if (anterior(); as a) {
-      <p class="texto-suave">Lectura anterior: {{ a.valor | number: '1.0-0' }} kWh · {{ a.fecha | date: 'd MMM, h:mm a' }}</p>
-      @if (consumoDesde() !== null && consumoDesde()! >= 0) {
-        <p><strong>Consumo desde entonces: {{ consumoDesde() | number: '1.0-1' }} kWh</strong></p>
-      }
+  <!-- Foto del medidor como evidencia (RF03) -->
+  <p class="grupo-titulo">Foto del medidor (opcional)</p>
+  <div class="foto" [class.con-foto]="fotoVista()">
+    @if (fotoVista()) {
+      <img [src]="fotoVista()" alt="Foto del medidor" data-test="foto" />
     } @else {
-      <p class="texto-suave">Esta será tu primera lectura registrada.</p>
+      <ion-icon name="camera-outline"></ion-icon>
+      <span>Guarda una foto como respaldo de la lectura.</span>
     }
+  </div>
+  <div class="botones-foto">
+    <ion-button fill="outline" (click)="tomarFoto('camara')">
+      <ion-icon slot="start" name="camera-outline"></ion-icon>Cámara
+    </ion-button>
+    <ion-button fill="outline" (click)="tomarFoto('galeria')">
+      <ion-icon slot="start" name="images-outline"></ion-icon>Galería
+    </ion-button>
   </div>
 
   @if (error()) {
-    <ion-text><p class="error">{{ error() }}</p></ion-text>
+    <p class="error" role="alert">{{ error() }}</p>
   }
 
-  <div class="ion-padding">
-    <ion-button expand="block" size="large" (click)="guardar()">Guardar lectura</ion-button>
+  <div class="acciones">
+    <ion-button expand="block" (click)="guardar()">Guardar lectura</ion-button>
     @if (editando) {
       <ion-button expand="block" fill="clear" color="danger" (click)="eliminar()">
         <ion-icon slot="start" name="trash-outline"></ion-icon>Eliminar lectura

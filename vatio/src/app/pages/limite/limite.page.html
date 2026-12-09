@@ -1,51 +1,52 @@
-<ion-header>
+<ion-header class="ion-no-border">
   <ion-toolbar>
     <ion-title>Límite mensual</ion-title>
   </ion-toolbar>
 </ion-header>
 
 <ion-content>
-  <p class="texto-suave ion-padding-horizontal">Te avisamos antes de que te pases.</p>
+  <section class="panel ajuste">
+    <p class="panel-titulo">¿Cuántos kWh quieres gastar por periodo?</p>
+    <div class="stepper">
+      <ion-button fill="outline" (click)="cambiar(-5)" aria-label="Restar 5 kWh"><ion-icon slot="icon-only" name="remove"></ion-icon></ion-button>
+      <app-tambores [valor]="limite" [digitos]="3" [decimales]="0" tamano="grande"></app-tambores>
+      <ion-button fill="outline" (click)="cambiar(5)" aria-label="Sumar 5 kWh"><ion-icon slot="icon-only" name="add"></ion-icon></ion-button>
+    </div>
+    <ion-input
+      class="valor-limite"
+      type="number"
+      inputmode="numeric"
+      [(ngModel)]="limite"
+      label="Límite en kWh"
+      labelPlacement="stacked"
+      fill="outline"
+    ></ion-input>
+    <p class="equivale">Equivale a unos <strong>$ {{ (limite || 0) * tarifa() | number: '1.0-0' }}</strong> al mes con tu tarifa de $ {{ tarifa() | number: '1.0-0' }}/kWh.</p>
 
-  <ion-list-header><ion-label>¿Cuántos kWh quieres gastar al mes?</ion-label></ion-list-header>
-  <div class="stepper">
-    <ion-button fill="outline" (click)="cambiar(-5)" aria-label="Restar 5 kWh"><ion-icon name="remove"></ion-icon></ion-button>
-    <ion-input type="number" inputmode="numeric" [(ngModel)]="limite" aria-label="Límite mensual en kWh"></ion-input>
-    <ion-button fill="outline" (click)="cambiar(5)" aria-label="Sumar 5 kWh"><ion-icon name="add"></ion-icon></ion-button>
-  </div>
-  <p class="ion-text-center texto-suave">kWh por periodo de facturación</p>
+    <div class="sugerencias">
+      <ion-chip [outline]="limite !== subsistencia()" color="primary" (click)="usar(subsistencia())">
+        Subsistencia: {{ subsistencia() }} kWh
+      </ion-chip>
+      @if (promedio(); as p) {
+        <ion-chip [outline]="limite !== p" color="primary" (click)="usar(p)">Tu promedio: {{ p }} kWh</ion-chip>
+      }
+    </div>
+  </section>
 
-  <ion-list-header><ion-label>Sugerencias</ion-label></ion-list-header>
-  <div class="ion-padding-horizontal">
-    <ion-chip [outline]="limite !== subsistencia()" color="primary" (click)="usar(subsistencia())">
-      Subsistencia: {{ subsistencia() }}
-    </ion-chip>
-    @if (promedio(); as p) {
-      <ion-chip [outline]="limite !== p" color="primary" (click)="usar(p)">Tu promedio: {{ p }}</ion-chip>
-    }
-  </div>
-
-  <ion-list lines="full" class="ion-margin-top">
-    <ion-list-header><ion-label>Avisos</ion-label></ion-list-header>
+  <p class="grupo-titulo">Avísame</p>
+  <ion-list class="agrupada" lines="full">
     <ion-item>
-      <ion-toggle [(ngModel)]="a80">Al llegar al 80 %</ion-toggle>
+      <ion-toggle [(ngModel)]="a80">Al llegar al 80 % del límite</ion-toggle>
     </ion-item>
     <ion-item>
       <ion-toggle [(ngModel)]="a100">Al llegar al 100 %</ion-toggle>
     </ion-item>
     <ion-item>
-      <ion-toggle [(ngModel)]="proyeccion">Si la proyección lo supera</ion-toggle>
+      <ion-toggle [(ngModel)]="proyeccion">Si la proyección dice que me pasaré</ion-toggle>
     </ion-item>
   </ion-list>
 
-  <ion-card color="light">
-    <ion-card-content>
-      <strong>≈ $ {{ (limite || 0) * tarifa() | number: '1.0-0' }} al mes</strong>
-      <p class="texto-suave">con tu tarifa de $ {{ tarifa() | number: '1.0-0' }}/kWh</p>
-    </ion-card-content>
-  </ion-card>
-
-  <div class="ion-padding">
+  <div class="acciones">
     <ion-button expand="block" (click)="guardar()">Guardar límite</ion-button>
   </div>
 </ion-content>

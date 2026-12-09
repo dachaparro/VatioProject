@@ -17,7 +17,6 @@ import {
   IonLabel,
   IonList,
   IonModal,
-  IonText,
   IonTitle,
   IonToolbar,
   NavController,
@@ -27,11 +26,13 @@ import { FotoService } from '../../core/foto.service';
 import { AvisosService } from '../../core/avisos.service';
 import { Lectura } from '../../core/models';
 import { nuevoId, tiempo, toLocalIso } from '../../core/calc';
+import { TamboresComponent } from '../../shared/tambores.component';
 
 /** Pantalla 3 — Registrar lectura (RF02, RF03) y edición/eliminación de una lectura (RF10). */
 @Component({
   selector: 'app-lectura',
   imports: [
+    TamboresComponent,
     DecimalPipe,
     DatePipe,
     FormsModule,
@@ -48,30 +49,11 @@ import { nuevoId, tiempo, toLocalIso } from '../../core/calc';
     IonLabel,
     IonList,
     IonModal,
-    IonText,
     IonTitle,
     IonToolbar,
   ],
   templateUrl: './lectura.page.html',
-  styles: `
-    .foto {
-      margin: 16px;
-      border: 2px dashed var(--ion-color-medium-tint);
-      border-radius: 12px;
-      min-height: 160px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      overflow: hidden;
-      background: var(--ion-color-light);
-    }
-    .foto img { width: 100%; max-height: 260px; object-fit: cover; }
-    .botones-foto { display: flex; gap: 8px; }
-    .valor ion-input { font-size: 1.6rem; font-weight: 700; }
-    .info { padding: 8px 16px; }
-  `,
+  styleUrl: './lectura.page.scss',
 })
 export class LecturaPage {
   private data = inject(DataService);

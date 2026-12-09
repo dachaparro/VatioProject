@@ -14,6 +14,8 @@ export class FotoService {
         resultType: CameraResultType.Base64,
         source: origen === 'camara' ? CameraSource.Camera : CameraSource.Photos,
         correctOrientation: true,
+        // En la versión web abre el selector de archivos en lugar de la cámara del navegador.
+        webUseInput: true,
       });
       return foto.base64String ?? null;
     } catch {

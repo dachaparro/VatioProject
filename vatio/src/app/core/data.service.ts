@@ -1,7 +1,8 @@
 import { Injectable, computed, signal } from '@angular/core';
 import { Preferences } from '@capacitor/preferences';
 import { Config, Equipo, EstadoAvisos, Lectura } from './models';
-import { calcularResumen, nuevoId, tiempo, toLocalIso } from './calc';
+import { calcularResumen, tiempo } from './calc';
+import { generarCsv, unirLecturas } from './csv';
 import { FotoService } from './foto.service';
 
 const K_CONFIG = 'vatio.config';
@@ -108,18 +109,23 @@ export class DataService {
     await this.escribir(K_EQUIPOS, lista);
   }
 
-  // ---- Exportar y borrar ----
+  // ---- Exportar, importar y borrar ----
 
-  /** Genera el CSV de lecturas con el consumo entre cada par (RF14). */
+  /** CSV de respaldo con todas las lecturas (RF14). */
   csv(): string {
-    const filas = ['fecha,lectura_kwh,consumo_desde_anterior_kwh'];
-    let anterior: Lectura | undefined;
-    for (const l of this.lecturas()) {
-      const consumo = anterior ? (l.valor - anterior.valor).toFixed(1) : '';
-      filas.push(`${l.fecha.replace('T', ' ')},${l.valor},${consumo}`);
-      anterior = l;
-    }
-    return filas.join('\n');
+    return generarCsv(this.lecturas());
+  }
+
+  /**
+   * Agrega lecturas importadas de un CSV sin duplicar fechas (RF15).
+   * Si el medidor quedaría retrocediendo, no guarda nada y devuelve el error.
+   */
+  async importarLecturas(nuevas: Lectura[]): Promise<{ agregadas: number; error?: string }> {
+    const r = unirLecturas(this.lecturas(), nuevas);
+    if (r.error) return { agregadas: 0, error: r.error };
+    this.lecturas.set(r.lista);
+    await this.escribir(K_LECTURAS, r.lista);
+    return { agregadas: r.agregadas };
   }
 
   async borrarTodo(): Promise<void> {
@@ -129,48 +135,6 @@ export class DataService {
     this.lecturas.set([]);
     this.equipos.set([]);
     this.estadoAvisos.set(null);
-  }
-
-  /** Carga un hogar de ejemplo (Bogotá, 130 kWh de límite) para demostrar la app. */
-  async cargarDemo(): Promise<void> {
-    const ahora = new Date();
-    const config: Config = {
-      tarifa: 900,
-      diaInicio: 1,
-      altitudAlta: true,
-      limiteKwh: 130,
-      avisos: { a80: true, a100: true, proyeccion: true },
-      recordatorio: { activo: false, frecuencia: 'semanal' },
-    };
-    // kWh por día de cada mes, del más antiguo al actual; agosto supera el límite.
-    const ritmo = [4.0, 4.0, 4.9, 4.1, 4.0, 4.6];
-    const lecturas: Lectura[] = [];
-    let valor = 3800;
-    const inicio = new Date(ahora.getFullYear(), ahora.getMonth() - 5, 1, 7, 30);
-    let d = new Date(inicio);
-    let i = 0;
-    while (d.getTime() <= ahora.getTime()) {
-      lecturas.push({ id: nuevoId(), fecha: toLocalIso(d), valor: Math.round(valor) });
-      const mes = (d.getFullYear() - inicio.getFullYear()) * 12 + d.getMonth() - inicio.getMonth();
-      const r = ritmo[Math.min(mes, ritmo.length - 1)] * (1 + 0.05 * Math.sin(i * 1.7));
-      valor += r * 3;
-      d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 3, 7, 30);
-      i++;
-    }
-    const equipos: Equipo[] = [
-      { id: nuevoId(), nombre: 'Nevera', potenciaW: 150, horasDia: 8, diasMes: 30 },
-      { id: nuevoId(), nombre: 'Ducha eléctrica', potenciaW: 3500, horasDia: 0.3, diasMes: 30 },
-      { id: nuevoId(), nombre: 'Televisor', potenciaW: 100, horasDia: 5, diasMes: 30 },
-      { id: nuevoId(), nombre: 'Computador', potenciaW: 65, horasDia: 6, diasMes: 30 },
-      { id: nuevoId(), nombre: 'Lavadora', potenciaW: 500, horasDia: 0.5, diasMes: 30 },
-    ];
-    await this.borrarTodo();
-    await this.guardarConfig(config);
-    this.lecturas.set(lecturas);
-    await this.escribir(K_LECTURAS, lecturas);
-    this.equipos.set(equipos);
-    await this.escribir(K_EQUIPOS, equipos);
-    this.refrescarHora();
   }
 }
 

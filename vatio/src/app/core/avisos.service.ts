@@ -3,7 +3,7 @@ import { DecimalPipe } from '@angular/common';
 import { LocalNotifications } from '@capacitor/local-notifications';
 import { ToastController } from '@ionic/angular/standalone';
 import { DataService } from './data.service';
-import { toLocalIso } from './calc';
+import { especRecordatorio, toLocalIso } from './calc';
 
 const ID_RECORDATORIO = 1001;
 
@@ -80,15 +80,9 @@ export class AvisosService {
     await t.present();
     if (!(await this.pedirPermiso())) return;
     try {
+      // Sin "schedule": el sistema la muestra de inmediato, aunque la app se cierre enseguida.
       await LocalNotifications.schedule({
-        notifications: [
-          {
-            id: Math.floor(Math.random() * 1_000_000),
-            title: titulo,
-            body: cuerpo,
-            schedule: { at: new Date(Date.now() + 1000) },
-          },
-        ],
+        notifications: [{ id: Math.floor(Math.random() * 1_000_000), title: titulo, body: cuerpo }],
       });
     } catch {
       /* en navegador puede no estar disponible; el toast ya se mostró */
@@ -100,9 +94,13 @@ export class AvisosService {
     const c = this.data.config();
     try {
       await LocalNotifications.cancel({ notifications: [{ id: ID_RECORDATORIO }] });
-      if (!c?.recordatorio.activo) return;
-      if (!(await this.pedirPermiso())) return;
-      const on = c.recordatorio.frecuencia === 'diaria' ? { hour: 19, minute: 0 } : { weekday: 2 /* lunes */, hour: 19, minute: 0 };
+    } catch {
+      /* no había uno programado */
+    }
+    const on = c ? especRecordatorio(c.recordatorio) : null;
+    if (!on) return;
+    if (!(await this.pedirPermiso())) return;
+    try {
       await LocalNotifications.schedule({
         notifications: [
           {
@@ -114,7 +112,7 @@ export class AvisosService {
         ],
       });
     } catch {
-      /* no disponible en navegador */
+      /* el navegador no admite notificaciones repetitivas; en Android sí */
     }
   }
 }

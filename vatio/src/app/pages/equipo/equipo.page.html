@@ -1,14 +1,14 @@
-<ion-header>
+<ion-header class="ion-no-border">
   <ion-toolbar>
     <ion-buttons slot="start">
-      <ion-back-button defaultHref="/tabs/equipos"></ion-back-button>
+      <ion-back-button defaultHref="/tabs/equipos" text=""></ion-back-button>
     </ion-buttons>
     <ion-title>{{ editando ? 'Editar electrodoméstico' : 'Agregar electrodoméstico' }}</ion-title>
   </ion-toolbar>
 </ion-header>
 
 <ion-content>
-  <ion-list lines="full">
+  <ion-list class="agrupada" lines="full">
     <ion-item>
       <ion-input label="Nombre" labelPlacement="stacked" placeholder="Ej. Nevera" [(ngModel)]="nombre"></ion-input>
     </ion-item>
@@ -46,18 +46,17 @@
     </ion-item>
   </ion-list>
 
-  <ion-card color="light">
-    <ion-card-content>
-      <strong>{{ kwh() | number: '1.0-1' }} kWh al mes</strong>
-      <p class="texto-suave">≈ $ {{ costo() | number: '1.0-0' }} · potencia × horas × días ÷ 1.000</p>
-    </ion-card-content>
-  </ion-card>
+  <section class="panel resultado">
+    <p class="panel-titulo">Consumo estimado</p>
+    <p class="valor" data-test="kwh-equipo">{{ kwh() | number: '1.0-1' }} kWh al mes</p>
+    <p class="texto-suave">≈ $ {{ costo() | number: '1.0-0' }} · potencia × horas × días ÷ 1.000</p>
+  </section>
 
   @if (error()) {
-    <ion-text><p class="error">{{ error() }}</p></ion-text>
+    <p class="error" role="alert">{{ error() }}</p>
   }
 
-  <div class="ion-padding">
+  <div class="acciones">
     <ion-button expand="block" (click)="guardar()">Guardar</ion-button>
     @if (editando) {
       <ion-button expand="block" fill="clear" color="danger" (click)="eliminar()">

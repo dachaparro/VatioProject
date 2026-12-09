@@ -3,17 +3,13 @@ import { DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import {
   IonButton,
-  IonCard,
-  IonCardContent,
   IonChip,
   IonContent,
   IonHeader,
   IonIcon,
   IonInput,
   IonItem,
-  IonLabel,
   IonList,
-  IonListHeader,
   IonTitle,
   IonToggle,
   IonToolbar,
@@ -22,33 +18,36 @@ import {
 import { DataService } from '../../core/data.service';
 import { AvisosService } from '../../core/avisos.service';
 import { promedioPeriodosCompletos, subsistencia } from '../../core/calc';
+import { TamboresComponent } from '../../shared/tambores.component';
 
 /** Pantalla 6 — Límite mensual de kWh y avisos (RF05, RF06, RF07). Propuesta de la docente en el foro. */
 @Component({
   selector: 'app-limite',
   imports: [
+    TamboresComponent,
     DecimalPipe,
     FormsModule,
     IonButton,
-    IonCard,
-    IonCardContent,
     IonChip,
     IonContent,
     IonHeader,
     IonIcon,
     IonInput,
     IonItem,
-    IonLabel,
     IonList,
-    IonListHeader,
     IonTitle,
     IonToggle,
     IonToolbar,
   ],
   templateUrl: './limite.page.html',
   styles: `
-    .stepper { display: flex; align-items: center; gap: 8px; padding: 0 16px; }
-    .stepper ion-input { text-align: center; font-size: 1.8rem; font-weight: 700; }
+    .ajuste { text-align: center; }
+    .stepper { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 14px 0 16px; }
+    .stepper ion-button { --border-radius: 50%; width: 48px; height: 48px; min-height: 48px; margin: 0; }
+    .valor-limite { text-align: left; margin-bottom: 8px; }
+    .equivale { color: var(--vatio-texto-suave); margin: 8px 0 12px; font-size: 0.9rem; }
+    .equivale strong { color: var(--vatio-texto); }
+    .sugerencias { display: flex; flex-wrap: wrap; justify-content: center; }
   `,
 })
 export class LimitePage {
@@ -98,7 +97,7 @@ export class LimitePage {
     // Con un límite nuevo, los avisos del periodo vuelven a evaluarse desde cero.
     const e = this.data.estadoAvisos();
     if (cambioLimite && e) await this.data.guardarEstadoAvisos({ ...e, a80: false, a100: false, proyeccion: false });
-    const t = await this.toast.create({ message: 'Límite guardado', duration: 1500, position: 'bottom', color: 'success' });
+    const t = await this.toast.create({ message: `Límite guardado: ${lim} kWh`, duration: 1800, position: 'bottom', color: 'success' });
     await t.present();
     await this.avisos.pedirPermiso();
     await this.avisos.verificar();

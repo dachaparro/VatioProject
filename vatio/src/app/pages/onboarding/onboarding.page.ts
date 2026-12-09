@@ -4,48 +4,47 @@ import { Router } from '@angular/router';
 import {
   IonButton,
   IonContent,
-  IonHeader,
+  IonFooter,
   IonInput,
   IonItem,
   IonLabel,
   IonList,
-  IonListHeader,
   IonNote,
   IonSegment,
   IonSegmentButton,
   IonSelect,
   IonSelectOption,
-  IonText,
-  IonTitle,
   IonToolbar,
 } from '@ionic/angular/standalone';
 import { DataService } from '../../core/data.service';
 import { AvisosService } from '../../core/avisos.service';
 import { nuevoId, subsistencia, toLocalIso } from '../../core/calc';
+import { LogoComponent } from '../../shared/logo.component';
+import { TamboresComponent } from '../../shared/tambores.component';
 
-/** Pantalla 1 — Configuración inicial (RF01, RF05). Solo aparece en el primer uso. */
+/** Pantalla 1 — Configuración inicial en dos pasos (RF01, RF05). Solo aparece en el primer uso. */
 @Component({
   selector: 'app-onboarding',
   imports: [
     FormsModule,
+    LogoComponent,
+    TamboresComponent,
     IonButton,
     IonContent,
-    IonHeader,
+    IonFooter,
     IonInput,
     IonItem,
     IonLabel,
     IonList,
-    IonListHeader,
     IonNote,
     IonSegment,
     IonSegmentButton,
     IonSelect,
     IonSelectOption,
-    IonText,
-    IonTitle,
     IonToolbar,
   ],
   templateUrl: './onboarding.page.html',
+  styleUrl: './onboarding.page.scss',
 })
 export class OnboardingPage {
   private data = inject(DataService);
@@ -53,6 +52,7 @@ export class OnboardingPage {
   private router = inject(Router);
 
   readonly dias = Array.from({ length: 28 }, (_, i) => i + 1);
+  readonly paso = signal<0 | 1 | 2>(0);
 
   tarifa: number | null = null;
   diaInicio = 1;
@@ -64,40 +64,54 @@ export class OnboardingPage {
   readonly error = signal('');
   readonly guardando = signal(false);
 
+  get sugerido(): number {
+    return subsistencia(this.altitud === 'alta');
+  }
+
+  get lecturaNum(): number | null {
+    return this.lectura === null || (this.lectura as unknown) === '' ? null : Number(this.lectura);
+  }
+
   cambiarAltitud(): void {
-    if (!this.limiteTocado) this.limite = subsistencia(this.altitud === 'alta');
+    if (!this.limiteTocado) this.limite = this.sugerido;
   }
 
   tocarLimite(): void {
     this.limiteTocado = true;
   }
 
-  get sugerido(): number {
-    return subsistencia(this.altitud === 'alta');
+  empezar(): void {
+    this.paso.set(1);
   }
 
-  async comenzar(): Promise<void> {
-    if (!this.tarifa || this.tarifa <= 0) return this.error.set('Ingresa la tarifa del kWh de tu último recibo.');
-    if (this.lectura === null || this.lectura < 0) return this.error.set('Ingresa la lectura actual de tu medidor.');
-    if (!this.limite || this.limite <= 0) return this.error.set('Define un límite mensual mayor que cero.');
+  siguiente(): void {
+    if (!this.tarifa || this.tarifa <= 0) return this.error.set('Escribe la tarifa del kWh que aparece en tu último recibo.');
+    this.error.set('');
+    this.paso.set(2);
+  }
+
+  atras(): void {
+    this.error.set('');
+    this.paso.set(this.paso() === 2 ? 1 : 0);
+  }
+
+  async terminar(): Promise<void> {
+    const lectura = this.lecturaNum;
+    if (lectura === null || lectura < 0) return this.error.set('Escribe la lectura que marca hoy tu medidor.');
+    if (!this.limite || this.limite <= 0) return this.error.set('El límite mensual debe ser mayor que cero.');
     this.error.set('');
     this.guardando.set(true);
     await this.data.guardarConfig({
-      tarifa: this.tarifa,
+      tarifa: Number(this.tarifa),
       diaInicio: this.diaInicio,
       altitudAlta: this.altitud === 'alta',
-      limiteKwh: this.limite,
+      limiteKwh: Number(this.limite),
       avisos: { a80: true, a100: true, proyeccion: true },
       recordatorio: { activo: false, frecuencia: 'semanal' },
     });
-    await this.data.guardarLectura({ id: nuevoId(), fecha: toLocalIso(new Date()), valor: this.lectura });
+    await this.data.guardarLectura({ id: nuevoId(), fecha: toLocalIso(new Date()), valor: lectura });
     await this.avisos.pedirPermiso();
     this.guardando.set(false);
-    this.router.navigateByUrl('/tabs/inicio', { replaceUrl: true });
-  }
-
-  async probarDemo(): Promise<void> {
-    await this.data.cargarDemo();
     this.router.navigateByUrl('/tabs/inicio', { replaceUrl: true });
   }
 }

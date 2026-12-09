@@ -1,4 +1,4 @@
-<ion-header>
+<ion-header class="ion-no-border">
   <ion-toolbar>
     <ion-title>Ajustes</ion-title>
   </ion-toolbar>
@@ -6,8 +6,8 @@
 
 <ion-content>
   @if (c) {
-    <ion-list lines="full">
-      <ion-list-header><ion-label>Factura</ion-label></ion-list-header>
+    <p class="grupo-titulo">Tu factura</p>
+    <ion-list class="agrupada" lines="full">
       <ion-item>
         <ion-input
           type="number"
@@ -31,10 +31,12 @@
           <ion-select-option [value]="true">1.000 m o más</ion-select-option>
         </ion-select>
       </ion-item>
+    </ion-list>
 
-      <ion-list-header><ion-label>Recordatorios</ion-label></ion-list-header>
+    <p class="grupo-titulo">Recordatorio de lectura</p>
+    <ion-list class="agrupada" lines="full">
       <ion-item>
-        <ion-toggle [(ngModel)]="c.recordatorio.activo" (ionChange)="guardar()">Recordar registrar lectura</ion-toggle>
+        <ion-toggle [(ngModel)]="c.recordatorio.activo" (ionChange)="guardar()">Recordarme registrar la lectura</ion-toggle>
       </ion-item>
       <ion-item>
         <ion-select
@@ -44,26 +46,46 @@
           [(ngModel)]="c.recordatorio.frecuencia"
           (ionChange)="guardar()"
         >
-          <ion-select-option value="diaria">Diaria, 7:00 p. m.</ion-select-option>
-          <ion-select-option value="semanal">Semanal, lunes 7:00 p. m.</ion-select-option>
+          <ion-select-option value="diaria">Cada día, 7:00 p. m.</ion-select-option>
+          <ion-select-option value="semanal">Cada lunes, 7:00 p. m.</ion-select-option>
         </ion-select>
       </ion-item>
+      @if (proximo(); as p) {
+        <ion-item lines="none">
+          <ion-label class="ion-text-wrap">
+            <p data-test="proximo-recordatorio">Próximo recordatorio: {{ p | date: "EEEE d 'de' MMMM, h:mm a" }}</p>
+          </ion-label>
+        </ion-item>
+      }
+    </ion-list>
 
-      <ion-list-header><ion-label>Datos</ion-label></ion-list-header>
-      <ion-item button (click)="exportar()">
-        <ion-icon slot="start" name="download-outline"></ion-icon>
-        <ion-label>Exportar lecturas (CSV)</ion-label>
+    <p class="grupo-titulo">Copia de seguridad</p>
+    <ion-list class="agrupada" lines="full">
+      <ion-item button (click)="exportar()" detail="false">
+        <ion-icon slot="start" name="download-outline" color="primary"></ion-icon>
+        <ion-label>
+          Exportar lecturas (CSV)
+          <p>{{ totalLecturas() }} lecturas registradas</p>
+        </ion-label>
       </ion-item>
-      <ion-item button (click)="cargarDemo()">
-        <ion-icon slot="start" name="flash-outline"></ion-icon>
-        <ion-label>Cargar datos de ejemplo</ion-label>
+      <ion-item button (click)="elegirArchivo()" detail="false">
+        <ion-icon slot="start" name="cloud-upload-outline" color="primary"></ion-icon>
+        <ion-label>
+          Importar lecturas (CSV)
+          <p>Restaura una copia o pasa tus lecturas de otro teléfono</p>
+        </ion-label>
       </ion-item>
-      <ion-item button (click)="borrar()">
+      <ion-item button (click)="borrar()" detail="false">
         <ion-icon slot="start" name="trash-outline" color="danger"></ion-icon>
         <ion-label color="danger">Borrar todos los datos</ion-label>
       </ion-item>
     </ion-list>
+    <input #archivo type="file" accept=".csv,text/csv,text/plain" hidden (change)="importar($event)" data-test="importar" />
 
-    <ion-note class="ion-padding ion-text-center" style="display: block">Tus datos se guardan solo en este teléfono.</ion-note>
+    <div class="acerca">
+      <app-logo [tamano]="40"></app-logo>
+      <strong>Vatio {{ version }}</strong>
+      <span>Tus lecturas, fotos y configuración se guardan solo en este teléfono. Vatio no usa cuentas ni servidores.</span>
+    </div>
   }
 </ion-content>

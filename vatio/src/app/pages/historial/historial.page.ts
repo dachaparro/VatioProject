@@ -1,16 +1,13 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { DatePipe, DecimalPipe } from '@angular/common';
+import { DatePipe, DecimalPipe, formatDate } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import {
-  IonCard,
-  IonCardContent,
   IonContent,
   IonHeader,
   IonItem,
   IonLabel,
   IonList,
-  IonListHeader,
   IonNote,
   IonSegment,
   IonSegmentButton,
@@ -18,10 +15,12 @@ import {
   IonToolbar,
 } from '@ionic/angular/standalone';
 import { DataService } from '../../core/data.service';
+import { Lectura } from '../../core/models';
 import { serieDiaria, serieMensual, serieSemanal } from '../../core/calc';
 import { GraficaBarrasComponent } from '../../shared/grafica-barras.component';
 
 type Vista = 'dia' | 'semana' | 'mes';
+type FilaLectura = Lectura & { consumo: number | null };
 
 /** Pantalla 5 — Historial con gráficas y lista de lecturas (RF09, RF10). */
 @Component({
@@ -32,14 +31,11 @@ type Vista = 'dia' | 'semana' | 'mes';
     FormsModule,
     RouterLink,
     GraficaBarrasComponent,
-    IonCard,
-    IonCardContent,
     IonContent,
     IonHeader,
     IonItem,
     IonLabel,
     IonList,
-    IonListHeader,
     IonNote,
     IonSegment,
     IonSegmentButton,
@@ -47,6 +43,11 @@ type Vista = 'dia' | 'semana' | 'mes';
     IonToolbar,
   ],
   templateUrl: './historial.page.html',
+  styles: `
+    .vistas { margin: 4px 16px 0; width: calc(100% - 32px); }
+    .vacio { color: var(--vatio-texto-suave); margin: 8px 20px; }
+    .pie { text-align: center; margin: 16px 20px 32px; }
+  `,
 })
 export class HistorialPage {
   private data = inject(DataService);
@@ -88,6 +89,22 @@ export class HistorialPage {
     return l
       .map((x, i) => ({ ...x, consumo: i > 0 ? x.valor - l[i - 1].valor : null }))
       .reverse();
+  });
+
+  /** Lecturas agrupadas por mes, de la más reciente a la más antigua. */
+  readonly grupos = computed(() => {
+    const grupos: { clave: string; titulo: string; lecturas: FilaLectura[] }[] = [];
+    for (const l of this.lista()) {
+      const clave = l.fecha.slice(0, 7);
+      let g = grupos.at(-1);
+      if (!g || g.clave !== clave) {
+        const mes = formatDate(l.fecha, "MMMM 'de' y", 'es-CO');
+        g = { clave, titulo: mes.charAt(0).toUpperCase() + mes.slice(1), lecturas: [] };
+        grupos.push(g);
+      }
+      g.lecturas.push(l);
+    }
+    return grupos;
   });
 
   cambiarVista(): void {

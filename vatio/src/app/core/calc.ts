@@ -248,3 +248,32 @@ export function promedioPeriodosCompletos(lecturas: Lectura[], ahora: Date, dia:
 export function kwhEquipo(e: Pick<Equipo, 'potenciaW' | 'horasDia' | 'diasMes'>): number {
   return (e.potenciaW * e.horasDia * e.diasMes) / 1000;
 }
+
+/** Hora del recordatorio de lectura: 7:00 p. m. (RF12). */
+export const HORA_RECORDATORIO = 19;
+
+/**
+ * Programación del recordatorio para Local Notifications (RF12).
+ * Capacitor numera los días de 1 (domingo) a 7 (sábado): el lunes es 2.
+ */
+export function especRecordatorio(r: Config['recordatorio']): { weekday?: number; hour: number; minute: number } | null {
+  if (!r.activo) return null;
+  return r.frecuencia === 'diaria'
+    ? { hour: HORA_RECORDATORIO, minute: 0 }
+    : { weekday: 2, hour: HORA_RECORDATORIO, minute: 0 };
+}
+
+/** Próxima vez que sonará el recordatorio, para mostrarla en Ajustes (RF12). */
+export function proximoRecordatorio(r: Config['recordatorio'], ahora: Date): Date | null {
+  if (!r.activo) return null;
+  const d = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate(), HORA_RECORDATORIO, 0, 0);
+  if (r.frecuencia === 'diaria') {
+    if (d.getTime() <= ahora.getTime()) d.setDate(d.getDate() + 1);
+    return d;
+  }
+  // Semanal: el próximo lunes a las 7:00 p. m. (hoy, si es lunes y aún no pasa la hora).
+  let dias = (1 - d.getDay() + 7) % 7;
+  if (dias === 0 && d.getTime() <= ahora.getTime()) dias = 7;
+  d.setDate(d.getDate() + dias);
+  return d;
+}

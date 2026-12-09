@@ -1,0 +1,185 @@
+.barra-marca {
+  --background: var(--vatio-noche);
+  --color: #fff;
+}
+
+.marca {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-left: 6px;
+  font-size: 1.3rem;
+  font-weight: 750;
+  font-stretch: 125%;
+  color: #fff;
+}
+
+.medidor {
+  background: var(--vatio-noche);
+  color: #fff;
+  padding: 4px 20px 30px;
+  border-radius: 0 0 28px 28px;
+}
+
+.periodo {
+  margin: 0 0 18px;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 0.9rem;
+}
+
+.lectura-grande {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.lectura-grande .unidad {
+  font-size: 1.4rem;
+  font-weight: 650;
+  font-stretch: 118%;
+}
+
+.de-limite {
+  margin: 14px 0 20px;
+  color: rgba(255, 255, 255, 0.86);
+}
+
+.pista {
+  position: relative;
+  height: 14px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.pista .relleno,
+.pista .proyeccion {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 7px;
+}
+
+.pista .relleno {
+  background: #fff;
+  transition: width 0.6s ease-out;
+}
+
+.pista .proyeccion {
+  background: repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.32) 0 4px, rgba(255, 255, 255, 0.1) 4px 8px);
+}
+
+[data-estado='proyeccion'] .pista .relleno,
+[data-estado='alerta-80'] .pista .relleno {
+  background: var(--vatio-ambar);
+}
+
+[data-estado='superado'] .pista .relleno {
+  background: var(--vatio-rojo);
+}
+
+.marca-pista {
+  position: absolute;
+  top: -5px;
+  bottom: -5px;
+  width: 2px;
+  margin-left: -1px;
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.marca-pista.limite {
+  width: 3px;
+  background: #fff;
+}
+
+.leyenda-pista {
+  position: relative;
+  height: 18px;
+  margin-top: 6px;
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.leyenda-pista span {
+  position: absolute;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.leyenda-pista span:last-child {
+  transform: translateX(-80%);
+}
+
+.estado {
+  display: flex;
+  gap: 12px;
+  margin: -14px 16px 0;
+  padding: 16px;
+  border-radius: 18px;
+  background: var(--vatio-superficie);
+  border: 1px solid var(--vatio-linea);
+  border-left-width: 6px;
+  position: relative;
+}
+
+.estado ion-icon {
+  font-size: 1.6rem;
+  flex-shrink: 0;
+  color: var(--ion-color-primary);
+}
+
+.estado p {
+  margin: 4px 0 0;
+  color: var(--vatio-texto-suave);
+  font-size: 0.9rem;
+}
+
+.estado[data-estado='bien'] {
+  border-left-color: var(--vatio-verde);
+}
+
+.estado[data-estado='bien'] ion-icon {
+  color: var(--vatio-verde);
+}
+
+.estado[data-estado='proyeccion'],
+.estado[data-estado='alerta-80'] {
+  border-left-color: var(--vatio-ambar);
+}
+
+.estado[data-estado='proyeccion'] ion-icon,
+.estado[data-estado='alerta-80'] ion-icon {
+  color: var(--ion-color-warning-shade);
+}
+
+.estado[data-estado='superado'] {
+  border-left-color: var(--vatio-rojo);
+}
+
+.estado[data-estado='superado'] ion-icon {
+  color: var(--vatio-rojo);
+}
+
+.estado[data-estado='sin-datos'],
+.estado[data-estado='sin-proyeccion'] {
+  border-left-color: var(--ion-color-primary);
+}
+
+.factura .valor {
+  margin: 0 0 8px;
+  font-size: 2rem;
+  font-weight: 750;
+  font-stretch: 112%;
+}
+
+.ultima {
+  margin: 4px 20px 96px;
+  color: var(--vatio-texto-suave);
+  font-size: 0.875rem;
+}
+
+.visualmente-oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}

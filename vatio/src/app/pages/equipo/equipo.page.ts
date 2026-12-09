@@ -6,15 +6,12 @@ import {
   IonBackButton,
   IonButton,
   IonButtons,
-  IonCard,
-  IonCardContent,
   IonContent,
   IonHeader,
   IonIcon,
   IonInput,
   IonItem,
   IonList,
-  IonText,
   IonTitle,
   IonToolbar,
   NavController,
@@ -31,19 +28,20 @@ import { kwhEquipo, nuevoId } from '../../core/calc';
     IonBackButton,
     IonButton,
     IonButtons,
-    IonCard,
-    IonCardContent,
     IonContent,
     IonHeader,
     IonIcon,
     IonInput,
     IonItem,
     IonList,
-    IonText,
     IonTitle,
     IonToolbar,
   ],
   templateUrl: './equipo.page.html',
+  styles: `
+    .resultado .valor { margin: 0 0 4px; font-size: 1.6rem; font-weight: 750; font-stretch: 112%; }
+    .resultado p:last-child { margin: 0; }
+  `,
 })
 export class EquipoPage {
   private data = inject(DataService);

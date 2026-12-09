@@ -9,18 +9,253 @@
 @import '@ionic/angular/css/text-transformation.css';
 @import '@ionic/angular/css/flex-utils.css';
 @import '@ionic/angular/css/display.css';
-@import '@ionic/angular/css/palettes/dark.system.css';
 
-/* Prototipo sin arte final: se usan los componentes y colores por defecto de Ionic. */
+/* Tipografía Archivo, empaquetada en la app para que funcione sin internet (RNF02). */
+@import '@fontsource-variable/archivo/wdth.css';
 
-.dato-grande {
-  font-size: 2.2rem;
-  font-weight: 700;
-  line-height: 1.1;
+/*
+ * Identidad visual de Vatio
+ * Inspirada en el medidor de energía del hogar: el cobalto de la marca, el ámbar del aviso
+ * y el rojo del último tambor del contador.
+ */
+:root {
+  --vatio-noche: #14245c;
+  --vatio-cobalto: #2346d3;
+  --vatio-ambar: #f5a300;
+  --vatio-rojo: #d7263d;
+  --vatio-verde: #1f9d6b;
+  --vatio-fondo: #f3f5fa;
+  --vatio-superficie: #ffffff;
+  --vatio-linea: #dde2ef;
+  --vatio-texto: #19203d;
+  --vatio-texto-suave: #5d6684;
+  --vatio-tambor: #1b2140;
+  --vatio-tambor-texto: #f4f6ff;
+
+  --ion-font-family: 'Archivo Variable', system-ui, sans-serif;
+  --ion-background-color: var(--vatio-fondo);
+  --ion-background-color-rgb: 243, 245, 250;
+  --ion-text-color: var(--vatio-texto);
+  --ion-text-color-rgb: 25, 32, 61;
+  --ion-toolbar-background: var(--vatio-fondo);
+  --ion-toolbar-border-color: transparent;
+  --ion-item-background: var(--vatio-superficie);
+  --ion-card-background: var(--vatio-superficie);
+  --ion-tab-bar-background: var(--vatio-superficie);
+  --ion-tab-bar-border-color: var(--vatio-linea);
+  --ion-tab-bar-color: var(--vatio-texto-suave);
+  --ion-tab-bar-color-selected: var(--vatio-cobalto);
+  --ion-border-color: var(--vatio-linea);
+
+  --ion-color-primary: #2346d3;
+  --ion-color-primary-rgb: 35, 70, 211;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #1f3eba;
+  --ion-color-primary-tint: #3959d7;
+
+  --ion-color-secondary: #14245c;
+  --ion-color-secondary-rgb: 20, 36, 92;
+  --ion-color-secondary-contrast: #ffffff;
+  --ion-color-secondary-contrast-rgb: 255, 255, 255;
+  --ion-color-secondary-shade: #122051;
+  --ion-color-secondary-tint: #2c3a6c;
+
+  --ion-color-warning: #f5a300;
+  --ion-color-warning-rgb: 245, 163, 0;
+  --ion-color-warning-contrast: #14245c;
+  --ion-color-warning-contrast-rgb: 20, 36, 92;
+  --ion-color-warning-shade: #d88f00;
+  --ion-color-warning-tint: #f6ac1a;
+
+  --ion-color-danger: #d7263d;
+  --ion-color-danger-rgb: 215, 38, 61;
+  --ion-color-danger-contrast: #ffffff;
+  --ion-color-danger-contrast-rgb: 255, 255, 255;
+  --ion-color-danger-shade: #bd2136;
+  --ion-color-danger-tint: #db3c50;
+
+  --ion-color-success: #1f9d6b;
+  --ion-color-success-rgb: 31, 157, 107;
+  --ion-color-success-contrast: #ffffff;
+  --ion-color-success-contrast-rgb: 255, 255, 255;
+  --ion-color-success-shade: #1b8a5e;
+  --ion-color-success-tint: #35a77a;
+
+  --ion-color-medium: #5d6684;
+  --ion-color-medium-rgb: 93, 102, 132;
+  --ion-color-medium-contrast: #ffffff;
+  --ion-color-medium-contrast-rgb: 255, 255, 255;
+  --ion-color-medium-shade: #525a74;
+  --ion-color-medium-tint: #6d7590;
+
+  --ion-color-light: #e9edf7;
+  --ion-color-light-rgb: 233, 237, 247;
+  --ion-color-light-contrast: #19203d;
+  --ion-color-light-contrast-rgb: 25, 32, 61;
+  --ion-color-light-shade: #cdd1d9;
+  --ion-color-light-tint: #ebeff8;
 }
 
+@media (prefers-color-scheme: dark) {
+  :root {
+    --vatio-cobalto: #7d95ff;
+    --vatio-fondo: #0d1330;
+    --vatio-superficie: #161e45;
+    --vatio-linea: #2a3463;
+    --vatio-texto: #e8ecf8;
+    --vatio-texto-suave: #a3acc9;
+    --vatio-tambor: #060a1c;
+
+    --ion-background-color-rgb: 13, 19, 48;
+    --ion-text-color-rgb: 232, 236, 248;
+    --ion-color-primary: #7d95ff;
+    --ion-color-primary-rgb: 125, 149, 255;
+    --ion-color-primary-contrast: #0d1330;
+    --ion-color-primary-contrast-rgb: 13, 19, 48;
+    --ion-color-primary-shade: #6e83e0;
+    --ion-color-primary-tint: #8aa0ff;
+    --ion-color-medium: #a3acc9;
+    --ion-color-medium-rgb: 163, 172, 201;
+    --ion-color-light: #222b58;
+    --ion-color-light-rgb: 34, 43, 88;
+    --ion-color-light-contrast: #e8ecf8;
+    --ion-color-light-contrast-rgb: 232, 236, 248;
+    --ion-color-light-shade: #1e264d;
+    --ion-color-light-tint: #384069;
+  }
+}
+
+/* ---------- Tipografía ---------- */
+
+body {
+  font-feature-settings: 'tnum' 1;
+}
+
+h1,
+h2,
+h3,
+.titulo {
+  font-stretch: 118%;
+  letter-spacing: -0.01em;
+  margin: 0;
+}
+
+h1 {
+  font-size: 1.75rem;
+  font-weight: 750;
+  line-height: 1.15;
+}
+
+h2 {
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+h3 {
+  font-size: 1rem;
+  font-weight: 650;
+}
+
+p {
+  line-height: 1.45;
+}
+
+/* ---------- Barra superior ---------- */
+
+ion-toolbar {
+  --padding-start: 12px;
+  --padding-end: 12px;
+}
+
+ion-title {
+  font-stretch: 118%;
+  font-weight: 700;
+}
+
+.encabezado {
+  padding: 8px 20px 4px;
+}
+
+.encabezado h1 {
+  font-size: 1.9rem;
+}
+
+.encabezado p {
+  margin: 4px 0 0;
+  color: var(--vatio-texto-suave);
+}
+
+/* ---------- Superficies ---------- */
+
+.panel {
+  background: var(--vatio-superficie);
+  border-radius: 18px;
+  margin: 12px 16px;
+  padding: 18px;
+  border: 1px solid var(--vatio-linea);
+}
+
+.panel-titulo {
+  color: var(--vatio-texto-suave);
+  font-size: 0.875rem;
+  font-weight: 550;
+  margin: 0 0 6px;
+}
+
+ion-list.agrupada {
+  margin: 8px 16px;
+  border-radius: 18px;
+  border: 1px solid var(--vatio-linea);
+  overflow: hidden;
+  padding: 0;
+}
+
+ion-list.agrupada ion-item:last-child {
+  --border-width: 0;
+  --inner-border-width: 0;
+}
+
+.grupo-titulo {
+  margin: 22px 20px 4px;
+  font-size: 0.875rem;
+  font-weight: 650;
+  color: var(--vatio-texto-suave);
+}
+
+ion-button {
+  --border-radius: 14px;
+  font-weight: 650;
+  text-transform: none;
+  letter-spacing: 0;
+  min-height: 50px;
+}
+
+ion-button[size='small'] {
+  min-height: auto;
+}
+
+ion-chip {
+  font-weight: 600;
+}
+
+ion-segment-button {
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 600;
+  min-height: 44px;
+}
+
+ion-toast {
+  --border-radius: 14px;
+  font-weight: 550;
+}
+
+/* ---------- Utilidades ---------- */
+
 .texto-suave {
-  color: var(--ion-color-medium);
+  color: var(--vatio-texto-suave);
   font-size: 0.875rem;
 }
 
@@ -34,5 +269,31 @@
 .error {
   color: var(--ion-color-danger);
   font-size: 0.875rem;
-  padding: 4px 16px;
+  font-weight: 550;
+  padding: 4px 20px;
+}
+
+.acciones {
+  padding: 8px 16px 24px;
+}
+
+.acciones ion-button + ion-button {
+  margin-top: 8px;
+}
+
+/* Botón flotante de registrar lectura */
+ion-fab-button {
+  --background: var(--ion-color-primary);
+  --color: var(--ion-color-primary-contrast);
+  width: 64px;
+  height: 64px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }
