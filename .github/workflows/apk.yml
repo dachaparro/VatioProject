@@ -1,4 +1,7 @@
-name: Compilar APK
+# Flujo de integración continua de Vatio.
+# En cada cambio: compila la app, ejecuta las pruebas de todos los requerimientos y,
+# solo si todas pasan, compila el APK y lo publica como versión (release) con la matriz de validación.
+name: Probar y publicar APK
 
 on:
   push:
@@ -35,6 +38,26 @@ jobs:
       - name: Compilar la app web
         run: npx ng build
 
+      - name: Instalar navegador para las pruebas
+        run: npx playwright install --with-deps chromium
+
+      - name: Pruebas unitarias
+        run: npm run test:unit
+
+      - name: Pruebas de extremo a extremo
+        run: npm run test:e2e
+
+      - name: Matriz de validación de requerimientos
+        if: always()
+        run: npm run test:matriz
+
+      - name: Guardar reportes de pruebas
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reportes-de-pruebas
+          path: vatio/reportes/
+
       - name: Copiar la app web a Android
         run: npx cap sync android
 
@@ -44,11 +67,15 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
           cp app/build/outputs/apk/debug/app-debug.apk ../../vatio.apk
+          cp ../reportes/matriz-validacion.html ../../matriz-validacion.html
 
-      - name: Publicar APK
+      - name: Publicar APK y matriz
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v${{ github.run_number }}
-          name: Vatio v${{ github.run_number }}
-          files: vatio.apk
+          tag_name: v1.0.${{ github.run_number }}
+          name: Vatio 1.0 (compilación ${{ github.run_number }})
+          body_path: vatio/reportes/matriz-validacion.md
+          files: |
+            vatio.apk
+            matriz-validacion.html
           make_latest: true
